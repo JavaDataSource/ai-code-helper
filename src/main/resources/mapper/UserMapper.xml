@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.wcf.aicodehelper.mapper.UserMapper">
+
+    <sql id="userColumns">
+        id, username, password_hash, salt, created_at
+    </sql>
+
+    <insert id="insert" parameterType="com.wcf.aicodehelper.model.User"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO ai_user (username, password_hash, salt)
+        VALUES (#{username}, #{passwordHash}, #{salt})
+    </insert>
+
+    <select id="findByUsername" resultType="com.wcf.aicodehelper.model.User">
+        SELECT <include refid="userColumns"/>
+        FROM ai_user
+        WHERE username = #{username}
+        LIMIT 1
+    </select>
+
+    <select id="countByUsername" resultType="int">
+        SELECT COUNT(*)
+        FROM ai_user
+        WHERE username = #{username}
+    </select>
+
+</mapper>

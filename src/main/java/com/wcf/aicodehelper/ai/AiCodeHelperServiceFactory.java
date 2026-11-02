@@ -31,6 +31,9 @@ public class AiCodeHelperServiceFactory {
     @Resource
     private StreamingChatModel qwenStreamingChatModel;
 
+    @Resource
+    private PersistentChatMemoryStore persistentChatMemoryStore;
+
     /**
      * 工厂设计模式思想
       * 调用 AiServices.create 方法就可以创建出 AI Service 的实现类了，背后的原理是利用 Java 反射机制创建了一个实现接口的代理对象，
@@ -39,14 +42,21 @@ public class AiCodeHelperServiceFactory {
      */
     @Bean
     public AiCodeHelperService aiCodeHelperService() {
-        // 会话记忆 最多保存10条消息
-        ChatMemory chatMemory = MessageWindowChatMemory.withMaxMessages(10);
+        // 会话记忆 最多保存10条消息，并通过 PersistentChatMemoryStore 持久化到数据库，重启不丢失
+        ChatMemory chatMemory = MessageWindowChatMemory.builder()
+                .maxMessages(10)
+                .chatMemoryStore(persistentChatMemoryStore)
+                .build();
         // 构造AI Service
         AiCodeHelperService aiCodeHelperService = AiServices.builder(AiCodeHelperService.class)
                 .chatModel(myQwenChatModel)
                 .streamingChatModel(qwenStreamingChatModel) // 流式输出
                 .chatMemory(chatMemory) // 会话记忆
-                .chatMemoryProvider(memoryId -> MessageWindowChatMemory.withMaxMessages(10)) // 每个会话独立存储
+                .chatMemoryProvider(memoryId -> MessageWindowChatMemory.builder()
+                        .id(memoryId)
+                        .maxMessages(10)
+                        .chatMemoryStore(persistentChatMemoryStore)
+                        .build()) // 每个会话独立存储（持久化到数据库）
                 .contentRetriever(contentRetriever) // RAG检索增强生成
                 .tools(new InterviewQuestionTool()) // 工具调用
                 .toolProvider(mcpToolProvider) // MCP 工具调用

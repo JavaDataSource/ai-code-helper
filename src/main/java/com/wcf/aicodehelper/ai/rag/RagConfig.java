@@ -10,6 +10,8 @@ import dev.langchain4j.rag.content.retriever.EmbeddingStoreContentRetriever;
 import dev.langchain4j.store.embedding.EmbeddingStore;
 import dev.langchain4j.store.embedding.EmbeddingStoreIngestor;
 import jakarta.annotation.Resource;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -20,6 +22,8 @@ import java.util.List;
  */
 @Configuration
 public class RagConfig {
+
+    private static final Logger log = LoggerFactory.getLogger(RagConfig.class);
 
     @Resource
     private EmbeddingModel qwenEmbeddingModel;
@@ -45,7 +49,13 @@ public class RagConfig {
                 .embeddingStore(embeddingStore)
                 .build();
         // 加载文档
-        ingestor.ingest(documents);
+        // 注意：向量化依赖外部 Embedding 服务，失败（如配额耗尽、网络异常）时只告警，
+        // 不让知识库入库问题阻塞整个应用启动；配额恢复后重启即可重新入库
+        try {
+            ingestor.ingest(documents);
+        } catch (Exception e) {
+            log.warn("知识库向量化失败，本次启动 RAG 检索将不可用：{}", e.getMessage());
+        }
         // 4. 自定义内容加载器
         EmbeddingStoreContentRetriever contentRetriever = EmbeddingStoreContentRetriever.builder()
                 .embeddingStore(embeddingStore)

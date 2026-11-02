@@ -30,8 +30,8 @@ public interface AiCodeHelperService {
     @SystemMessage(fromResource = "system-prompt.txt")
     Result<String> chatWithRag(String userMessage);
 
-    // 流式输出
+    // 流式输出（memoryId 使用 long，与数据库会话主键类型保持一致）
     @SystemMessage(fromResource = "system-prompt.txt")
-    Flux<String> chatStream(@MemoryId int memoryId, @UserMessage String message);
+    Flux<String> chatStream(@MemoryId long memoryId, @UserMessage String message);
 
 }

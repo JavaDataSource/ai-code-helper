@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.wcf.aicodehelper.mapper.ChatSessionMapper">
+
+    <sql id="sessionColumns">
+        id, user_id, title, created_at, updated_at
+    </sql>
+
+    <insert id="insert" parameterType="com.wcf.aicodehelper.model.ChatSession"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO ai_chat_session (user_id, title)
+        VALUES (#{userId}, #{title,jdbcType=VARCHAR})
+    </insert>
+
+    <select id="listByUser" resultType="com.wcf.aicodehelper.model.ChatSession">
+        SELECT <include refid="sessionColumns"/>
+        FROM ai_chat_session
+        WHERE user_id = #{userId}
+        ORDER BY updated_at DESC, id DESC
+    </select>
+
+    <select id="findById" resultType="com.wcf.aicodehelper.model.ChatSession">
+        SELECT <include refid="sessionColumns"/>
+        FROM ai_chat_session
+        WHERE id = #{id}
+    </select>
+
+    <update id="initTitle">
+        UPDATE ai_chat_session
+        SET title = #{title}
+        WHERE id = #{id}
+          AND title IS NULL
+    </update>
+
+    <update id="rename">
+        UPDATE ai_chat_session
+        SET title = #{title}
+        WHERE id = #{id}
+    </update>
+
+    <update id="touch">
+        UPDATE ai_chat_session
+        SET updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM ai_chat_session
+        WHERE id = #{id}
+    </delete>
+
+</mapper>

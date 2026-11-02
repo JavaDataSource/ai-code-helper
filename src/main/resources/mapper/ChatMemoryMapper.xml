@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.wcf.aicodehelper.mapper.ChatMemoryMapper">
+
+    <select id="findContent" resultType="java.lang.String">
+        SELECT content
+        FROM ai_chat_memory
+        WHERE memory_id = #{memoryId}
+    </select>
+
+    <!-- MySQL 幂等保存：memory_id 为主键，存在则更新内容与更新时间 -->
+    <insert id="upsert" parameterType="com.wcf.aicodehelper.model.ChatMemory">
+        INSERT INTO ai_chat_memory (memory_id, content)
+        VALUES (#{memoryId}, #{content})
+        ON DUPLICATE KEY UPDATE content    = #{content},
+                                updated_at = CURRENT_TIMESTAMP
+    </insert>
+
+    <delete id="deleteById">
+        DELETE FROM ai_chat_memory
+        WHERE memory_id = #{memoryId}
+    </delete>
+
+</mapper>

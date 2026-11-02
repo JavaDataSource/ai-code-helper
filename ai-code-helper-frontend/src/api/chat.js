@@ -3,6 +3,7 @@ import axios from 'axios'
 const http = axios.create({
   baseURL: '/api',
   timeout: 0, // SSE 长连接，不设超时
+  withCredentials: true, // 携带 JSESSIONID，后端据此校验登录态
 })
 
 /**

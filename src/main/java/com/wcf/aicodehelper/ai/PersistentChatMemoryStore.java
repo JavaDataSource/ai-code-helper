@@ -43,10 +43,29 @@ public class PersistentChatMemoryStore implements ChatMemoryStore {
         chatMemoryMapper.deleteById(asLong(memoryId));
     }
 
-    /** LangChain4j 传入的 memoryId 可能是 int 或 long 装箱后的 Integer/Long，统一按 Number 处理 */
+    /**
+     * 未标注 @MemoryId 的对话方法，LangChain4j 会使用固定的字符串 "default" 作为 memoryId。
+     * 数据库主键是 BIGINT，这里映射为一个不会与自增会话 id（从 1 开始）冲突的保留值。
+     */
+    private static final long DEFAULT_MEMORY_ID = 0L;
+
+    /**
+     * LangChain4j 传入的 memoryId 可能是 int/long 装箱后的 Integer/Long，
+     * 也可能是未指定 @MemoryId 时的字符串 "default"（或数字字符串），统一转换成 long。
+     */
     private static long asLong(Object memoryId) {
         if (memoryId instanceof Number number) {
             return number.longValue();
+        }
+        if (memoryId instanceof String text) {
+            if ("default".equals(text)) {
+                return DEFAULT_MEMORY_ID;
+            }
+            try {
+                return Long.parseLong(text);
+            } catch (NumberFormatException ignored) {
+                // 继续走下面的异常，给出明确的错误信息
+            }
         }
         throw new IllegalArgumentException("不支持的 memoryId 类型：" + memoryId);
     }
